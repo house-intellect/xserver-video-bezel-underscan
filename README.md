@@ -69,8 +69,8 @@ measure the crop (e.g. a tick-marked test image) and
 - `bin/underscan-borders` — python-xlib strut border daemon (the solution)
 - `bin/fix-underscan` — safety net: identity transform + fb size, then `on`
 - `autostart/underscan.desktop` — runs at login (`sleep 5; fix-underscan`)
-- `skills/xserver-video-bezel-underscan/SKILL.md` — agent skill; copy it to
-  `~/.omp/skills/` so OMP agents discover it automatically
+- `skills/xserver-video-bezel-underscan/SKILL.md` — agent skill; `install.sh`
+  copies it to `~/.agents/skills/` so agents discover it automatically
 
 Tested on: Linux Mint 22.3 / Cinnamon 6.6.9 / X11 + LightDM, Intel Haswell
 GT2 modesetting, xserver 21.1.22, 3840x2160@30 HDMI into a 32" OLED TV.

@@ -17,5 +17,8 @@ fi
 
 [ -f "$HOME/.config/underscan-borders.conf" ] || printf '46 25\n' > "$HOME/.config/underscan-borders.conf"
 
+mkdir -p "$HOME/.agents/skills"
+cp -R "$HERE/skills/xserver-video-bezel-underscan" "$HOME/.agents/skills/"
+
 echo "Installed. Next login starts the borders, or run now:"
 echo "  $HOME/.local/bin/fix-underscan &"
