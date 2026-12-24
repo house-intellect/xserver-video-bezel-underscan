@@ -1,0 +1,12 @@
+#!/bin/sh
+# Re-pin the underscan state after any manual mode change (Cinnamon display
+# settings or raw xrandr).
+#
+# Underscan on Intel modesetting is NOT a CRTC transform: xrandr grows the fb
+# to fit any a>1 --transform footprint (RRSetScreenSize invariant) and the
+# result is a soft bilinear full-screen image with no black margins. The sharp
+# way to get symmetric black margins at 1:1 pixels is four black strut dock
+# windows: 46px L/R + 25px T/B inside the 3840x2160 fb (underscan-borders).
+# 200% scaling is owned by Cinnamon (gsettings scaling-factor=2); no Xft.dpi.
+xrandr --output HDMI-1 --fb 3840x2160 --transform 1,0,0,0,1,0,0,0,1 2>/dev/null
+exec "$HOME/.local/bin/underscan-borders" on

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Underscan borders + 200% scaling
+Comment=Black 46px L/R + 25px T/B margins via strut dock windows (sharp 1:1 pixels); 200% scale owned by Cinnamon gsettings scaling-factor=2, no Xft.dpi
+Exec=/bin/sh -c 'sleep 5; /home/grapes/.local/bin/fix-underscan'
+X-GNOME-Autostart-enabled=true
+Terminal=false
