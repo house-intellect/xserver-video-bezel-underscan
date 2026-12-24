@@ -5,8 +5,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 
 mkdir -p "$HOME/.local/bin" "$HOME/.config/autostart"
 install -m 0755 "$HERE/bin/underscan-borders" "$HERE/bin/fix-underscan" "$HOME/.local/bin/"
-sed "s|/home/grapes|$HOME|g" "$HERE/autostart/underscan.desktop" \
-  > "$HOME/.config/autostart/underscan.desktop"
+install -m 0644 "$HERE/autostart/underscan.desktop" "$HOME/.config/autostart/underscan.desktop"
 
 if ! python3 -c 'import Xlib' 2>/dev/null; then
   echo "python-xlib missing; install one of:" >&2

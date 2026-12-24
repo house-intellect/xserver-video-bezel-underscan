@@ -1,8 +1,14 @@
 # xserver-video-bezel-underscan
 
-Sharp black video margins (bezel / underscan compensation) on X11 — for the
-case where the GPU or TV crops the frame edges and `xrandr --transform`
-cannot produce real margins.
+**What this repo is for:** add sharp black video margins around an X11
+desktop when the GPU or TV crops the frame edges (TV overscan / underscan
+compensation) and `xrandr --transform` cannot produce real margins.
+
+It ships `underscan-borders` (a python-xlib daemon pinning four black strut
+DOCK windows at the framebuffer edges), `fix-underscan` (safety net:
+re-pin the identity transform and framebuffer size, then enable), a login
+autostart entry, an installer, and an agent skill. The margins are true
+1:1 pixels — no rescaling, no softness.
 
 ## Problem
 
