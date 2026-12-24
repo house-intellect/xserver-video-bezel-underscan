@@ -34,7 +34,8 @@ python-xlib:
   them.
 - Sticky + above + dock type: they stay on top of everything except
   fullscreen clients.
-- A keepalive loop re-asserts them if anything destroys them.
+- A keepalive loop watches the windows and exits when they die; re-create
+  via `on`/`set` or the login autostart.
 
 The borders are true 1:1 pixels — no rescaling, no softness. Fullscreen apps
 and the wallpaper paint underneath; the borders stay.
@@ -69,6 +70,58 @@ thinner, the display is still overscanning: set the TV picture size to
 1:1 / Just Scan / PC / "Original". If you cannot, compensate in software:
 measure the crop (e.g. a tick-marked test image) and
 `underscan-borders set (target+crop)`; reset to the target once the TV is 1:1.
+
+## Design notes: instruments, performance, day-to-day
+
+### Why this approach (instrument choice)
+
+| Option | Verdict | Why |
+|---|---|---|
+| TV "Just Scan" / 1:1 picture size | first choice, free | zero host cost; but many TVs hide or rename it, and some models overscan regardless |
+| `xrandr --transform` | rejected | `a > 1` grows the framebuffer (RRSetScreenSize invariant): soft bilinear image, no real margins, and the GPU re-samples **every frame** — real cost on a low-end iGPU |
+| `xrandr --setmonitor` | rejected | client-side metadata; the CRTC ignores it |
+| compositor tricks (picom/compton shaders) | rejected | extra GPU passes, extra daemon, fragile across WMs |
+| **four black DOCK strut windows** | chosen | WM-native contract: struts shrink `_NET_WORKAREA`, fixed `WM_NORMAL_HINTS` pin geometry, no compositor dependency, true 1:1 pixels |
+
+### Why Python + python-xlib
+
+The daemon is **control plane, not data plane**: it creates ~4 windows once,
+then idles in a 1 Hz keepalive loop (4 `get_geometry` round-trips + event
+drain per second). There is no per-frame code path, so interpreter speed is
+irrelevant; protocol correctness and tweakability are what matter.
+
+- `python3-xlib` ships with Mint/Debian/Ubuntu — no build toolchain, no
+  compile step at install, single readable file to hand-tune.
+- A bash + `xprop`/`xdotool` variant works but adds moving parts and fragile
+  property parsing for no benefit here.
+- Cost of the choice: ~19 MB RSS vs ~1 MB for a C rewrite. On any machine
+  with 4 GB+ that is noise; a C port is straightforward if RAM is critical.
+
+### Performance by mode (measured: i5-4200U, 4 GB-class laptop)
+
+| Mode | Cost |
+|---|---|
+| `on` | one-shot setup (a few ms of X round-trips), then ~0.5% of one core lifetime-avg, ~19 MB RSS, 1 Hz polling |
+| `set LR TB` | destroy + recreate windows, milliseconds; old keepalive exits, new one takes over |
+| `off` / `status` | one-shot, milliseconds |
+| video playback | **zero added per-frame cost** — the black bands are ordinary pixels the GPU already composites; no resampling (unlike `--transform`, which forces a per-frame bilinear filter) |
+
+### Effect on day-to-day use
+
+- **Idle/battery:** negligible — one sleeping Python process; no wakeups
+  beyond 1 Hz.
+- **Maximized apps** stay clear of the margins automatically (struts feed
+  `_NET_WORKAREA`); nothing to configure per application.
+- **Fullscreen video/games** paint underneath by design, so the borders act
+  as a bezel around them; decode and playback are untouched.
+- **Suspend/resume:** the windows normally survive suspend untouched. If
+  something destroys them (WM crash, stray kill), the keepalive notices and
+  exits — `underscan-borders on`, `set`, or the autostart entry (`sleep 5`)
+  re-creates them; in the `set` flow the destroying process becomes the new
+  keepalive.
+- **What this does not fix:** TV-side overscan (set the TV to 1:1 first, or
+  compensate with `set`), and it is X11-only — Wayland compositors would
+  need an equivalent at the compositor level.
 
 ## Layout
 

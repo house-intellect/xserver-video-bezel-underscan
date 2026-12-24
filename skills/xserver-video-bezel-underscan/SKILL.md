@@ -24,9 +24,10 @@ user wants true black margins around the desktop / video frame on X11
 
 Four black DOCK windows at the fb edges (python-xlib), each with
 `_NET_WM_STRUT_PARTIAL` (WM shrinks `_NET_WORKAREA`), fixed position+size
-`WM_NORMAL_HINTS`, sticky + above; a keepalive loop re-creates destroyed
-windows. True 1:1 pixels, no rescale. Fullscreen clients paint underneath by
-design; struts only protect maximized windows.
+`WM_NORMAL_HINTS`, sticky + above; a keepalive loop watches the windows and
+exits when they die (re-create via `on`/`set` or login autostart). True 1:1
+pixels, no rescale. Fullscreen clients paint underneath by design; struts
+only protect maximized windows.
 
 ## Commands
 
